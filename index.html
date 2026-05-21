@@ -83,6 +83,7 @@
       transition: border-color .2s;
     }
     .url-row:focus-within { border-color: var(--primary); }
+    .url-row.dragover { border-color: var(--accent); background: rgba(155,114,204,.12); }
     .slot-n { color: var(--dim); font-size: 0.75rem; min-width: 18px; }
     .url-in {
       flex: 1;
@@ -296,16 +297,9 @@
   <!-- SETUP -->
   <div class="phase active" id="phase-setup">
     <div class="setup-desc">
-      URLを5つ入力してデッキを組め。各URLの <strong style="color:var(--primary)">POWER</strong> は以下で決まる：
-      <div class="formula-row">
-        <span class="ftag">短さボーナス：最大50、長いほど減点</span>
-        <span class="ftag">HTTPS +20</span>
-        <span class="ftag">.gov +50 / .edu +40 / .org +30 / .com +20 / .net +15 / .io +12 / .jp +10</span>
-        <span class="ftag">パスの深さ × 5 (最大30)</span>
-        <span class="ftag">クエリパラメータ数 × 5 (最大20)</span>
-        <span class="ftag">サブドメイン (www除く) +15</span>
-        <span class="ftag">フラグメント(#) +5</span>
-      </div>
+      URLを5つ入力してデッキを組め。<br>
+      各URLの <strong style="color:var(--primary)">POWER</strong> は独自のアルゴリズムで算出される。<br>
+      ブラウザからURLをドラッグ＆ドロップすることもできる。
     </div>
     <div class="url-inputs" id="url-inputs"></div>
     <button class="start-btn" id="start-btn" disabled onclick="startBattle()">▶ BATTLE START</button>
@@ -354,7 +348,7 @@
     <button class="replay-btn" onclick="resetGame()">↺ PLAY AGAIN</button>
   </div>
 
-  <footer>URL BATTLER v1.0.1</footer>
+  <footer>URL BATTLER v1.0.2</footer>
 </div>
 
 <script>
@@ -448,12 +442,26 @@ function initInputs() {
       <input class="url-in" type="text" placeholder="https://..." autocomplete="off" spellcheck="false">
       <span class="pwr-badge zero" id="badge-${i}">PWR —</span>`;
     wrap.appendChild(row);
-    row.querySelector('input').addEventListener('input', e => {
+    const input = row.querySelector('input');
+    input.addEventListener('input', e => {
       const p = calcPower(e.target.value);
       const b = document.getElementById(`badge-${i}`);
       b.textContent = p > 0 ? `PWR ${p}` : 'PWR —';
       b.className = p > 0 ? 'pwr-badge' : 'pwr-badge zero';
       checkReady();
+    });
+    row.addEventListener('dragover', e => {
+      e.preventDefault();
+      row.classList.add('dragover');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('dragover'));
+    row.addEventListener('drop', e => {
+      e.preventDefault();
+      row.classList.remove('dragover');
+      const url = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain');
+      if (!url) return;
+      input.value = url.trim();
+      input.dispatchEvent(new Event('input'));
     });
   }
 }
