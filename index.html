@@ -348,7 +348,7 @@
     <button class="replay-btn" onclick="resetGame()">↺ PLAY AGAIN</button>
   </div>
 
-  <footer>URL BATTLER v1.0.2</footer>
+  <footer>URL BATTLER v1.0.3</footer>
 </div>
 
 <script>
@@ -412,6 +412,23 @@ function calcPower(raw) {
     if (u.hash) power += 5;
   } catch (_) {}
 
+  // 隠しワードボーナス
+  const lower = url.toLowerCase();
+  const hiddenWords = ['win','god','love','top','ace','pro','max','ultra','king','best'];
+  for (const w of hiddenWords) if (lower.includes(w)) { power += 30; break; }
+
+  // 素数判定ボーナス
+  const len = url.length;
+  if (len >= 2) {
+    let prime = true;
+    for (let j = 2; j <= Math.sqrt(len); j++) if (len % j === 0) { prime = false; break; }
+    if (prime) power += 20;
+  }
+
+  // 数字の合計が7の倍数
+  const digitSum = [...url].reduce((a, c) => a + (c >= '0' && c <= '9' ? +c : 0), 0);
+  if (digitSum > 0 && digitSum % 7 === 0) power += 25;
+
   return Math.round(power);
 }
 
@@ -444,10 +461,10 @@ function initInputs() {
     wrap.appendChild(row);
     const input = row.querySelector('input');
     input.addEventListener('input', e => {
-      const p = calcPower(e.target.value);
       const b = document.getElementById(`badge-${i}`);
-      b.textContent = p > 0 ? `PWR ${p}` : 'PWR —';
-      b.className = p > 0 ? 'pwr-badge' : 'pwr-badge zero';
+      const hasUrl = e.target.value.trim().length > 0;
+      b.textContent = hasUrl ? 'SET ✓' : 'PWR —';
+      b.className = hasUrl ? 'pwr-badge' : 'pwr-badge zero';
       checkReady();
     });
     row.addEventListener('dragover', e => {
@@ -522,7 +539,7 @@ function renderHand() {
     el.className = 'card' + (G.selected === i ? ' selected' : '');
     el.innerHTML = `
       <div class="card-url">${card.url}</div>
-      <div class="card-pwr">${card.power}</div>
+      <div class="card-pwr">???</div>
       <div class="card-pwr-lbl">POWER</div>`;
     el.onclick = () => selectCard(i);
     wrap.appendChild(el);
@@ -534,7 +551,7 @@ function selectCard(i) {
   G.selected = i;
   const card = G.playerHand[i];
   document.getElementById('arena-p').innerHTML =
-    `<div class="arena-url">${card.url}</div><div class="arena-pwr p">${card.power}</div>`;
+    `<div class="arena-url">${card.url}</div><div class="arena-pwr p">???</div>`;
   document.getElementById('action-btn').disabled = false;
   renderHand();
 }
