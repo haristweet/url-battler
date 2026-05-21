@@ -298,7 +298,7 @@
     <div class="setup-desc">
       URLを5つ入力してデッキを組め。各URLの <strong style="color:var(--primary)">POWER</strong> は以下で決まる：
       <div class="formula-row">
-        <span class="ftag">文字数 ÷ 3 (最大50)</span>
+        <span class="ftag">短さボーナス：最大50、長いほど減点</span>
         <span class="ftag">HTTPS +20</span>
         <span class="ftag">.gov +50 / .edu +40 / .org +30 / .com +20 / .net +15 / .io +12 / .jp +10</span>
         <span class="ftag">パスの深さ × 5 (最大30)</span>
@@ -354,7 +354,7 @@
     <button class="replay-btn" onclick="resetGame()">↺ PLAY AGAIN</button>
   </div>
 
-  <footer>URL BATTLER v1.0.0</footer>
+  <footer>URL BATTLER v1.0.1</footer>
 </div>
 
 <script>
@@ -390,8 +390,8 @@ function calcPower(raw) {
 
   let power = 0;
 
-  // 文字数
-  power += Math.min(Math.floor(url.length / 3), 50);
+  // 短さボーナス（短いほど高得点、長いほど減点）
+  power += Math.max(0, 50 - Math.floor(url.length / 2));
 
   // HTTPS
   if (url.startsWith('https://')) power += 20;
